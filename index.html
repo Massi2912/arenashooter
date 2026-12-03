@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Arena Shooter</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="game"></canvas>
+
+<div id="hud">
+  <div id="scope"></div>
+  <div id="crosshair"><i class="t"></i><i class="b"></i><i class="l"></i><i class="r"></i></div>
+  <div id="hitmarker"></div>
+  <div id="damage"></div>
+  <div id="topLeft"><div id="wave">WELLE 1</div><div id="enemies">GEGNER 0</div></div>
+  <div id="topRight"><div id="score">0</div><div class="small">PUNKTE</div></div>
+  <div id="banner"></div>
+  <div id="healthBox">
+    <div class="small">LEBEN</div>
+    <div id="healthBar"><div id="healthFill"></div></div>
+    <div id="healthNum">100</div>
+  </div>
+  <div id="slots"></div>
+  <div id="ammoBox">
+    <div id="weaponName"></div>
+    <div id="ammoNum">30</div><div id="ammoMax">/ ∞</div>
+    <div id="reloadText">NACHLADEN…</div>
+  </div>
+</div>
+
+<!-- Start-Menü -->
+<div id="overlay" class="menu start">
+  <div class="menu-inner start-inner">
+    <header class="start-head rise" style="--d:0s">
+      <h1 class="logo" aria-label="Arena Shooter"><span class="l1">ARENA</span><span class="l2">SHOOTER</span></h1>
+      <div class="overlay-sub" id="overlaySub"></div>
+      <button id="settingsBtn" class="set-open" type="button"><svg class="gear" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9" /><circle cx="15" cy="7" r="2.2" /><circle cx="9" cy="17" r="2.2" /></svg><span>Einstellungen</span></button>
+    </header>
+
+    <!-- 3D-Showroom: Canvas wird von game.js (menu3d) eingesetzt -->
+    <section class="start-stage rise" style="--d:0.1s">
+      <div id="weaponStage" title="Ziehen, um die Waffe zu drehen">
+        <div class="stage-hint" aria-hidden="true">↔ Ziehen zum Drehen · ← → Waffe wechseln</div>
+      </div>
+      <div class="w-pick">
+        <button id="wPrev" class="w-arrow" type="button" aria-label="Vorherige Waffe"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg></button>
+        <div class="w-plate">
+          <div class="w-name" id="wName"></div>
+          <div class="w-dots" id="wDots" role="radiogroup" aria-label="Waffe wählen"></div>
+        </div>
+        <button id="wNext" class="w-arrow" type="button" aria-label="Nächste Waffe"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg></button>
+      </div>
+      <button id="startBtn" class="big"><span class="play">▶</span> Spiel starten</button>
+    </section>
+
+    <aside class="start-side rise" style="--d:0.2s">
+      <div class="card w-card">
+        <div class="card-title">WAFFE<span class="card-sub" id="wIdx"></span></div>
+        <p class="w-desc" id="wDesc"></p>
+        <div id="wBars"></div>
+      </div>
+      <div class="card rec-card">
+        <div class="card-title">REKORD<span class="card-sub" id="recMap"></span></div>
+        <div class="rec-line">
+          <span class="rec-val" id="menuBest">–</span><span class="rec-unit">🏆 Punkte</span>
+          <button id="resetRecBtn" class="pill" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.6-5.9M4 4v4.5h4.5" /></svg><span>Zurücksetzen</span></button>
+        </div>
+        <span id="resetConfirm" class="reset-confirm hidden" role="group" aria-label="Rekord dieser Karte löschen?">
+          <span class="reset-q">Rekord dieser Karte löschen?</span>
+          <button id="resetYes" class="pill danger" type="button">Ja, löschen</button>
+          <button id="resetNo" class="pill" type="button">Abbrechen</button>
+        </span>
+      </div>
+      <div class="card kbd-card">
+        <div class="card-title">STEUERUNG</div>
+        <div class="kbd-list">
+          <div class="kbd-keys"><span class="key lg">W</span><span class="key lg">A</span><span class="key lg">S</span><span class="key lg">D</span></div><div class="kbd-text">Bewegen</div>
+          <div class="kbd-keys"><span class="key lg wide">Maus</span></div><div class="kbd-text">Zielen</div>
+          <div class="kbd-keys"><span class="key lg wide">L-Klick</span></div><div class="kbd-text">Schiessen</div>
+          <div class="kbd-keys"><span class="key lg wide">R-Klick</span></div><div class="kbd-text">Zoomen</div>
+          <div class="kbd-keys"><span class="key lg wide">Space</span></div><div class="kbd-text">Springen</div>
+          <div class="kbd-keys"><span class="key lg wide">Shift</span></div><div class="kbd-text">Rennen</div>
+          <div class="kbd-keys"><span class="key lg">R</span></div><div class="kbd-text">Nachladen</div>
+          <div class="kbd-keys"><span class="key lg">1</span><span class="key lg">–</span><span class="key lg">4</span></div><div class="kbd-text">Waffe</div>
+        </div>
+      </div>
+    </aside>
+
+    <section class="start-tracks" aria-labelledby="mapsTitle">
+      <div class="tracks-head rise" style="--d:0.3s">
+        <span class="card-title" id="mapsTitle">KARTE <span class="card-sub">↑ ↓</span></span>
+      </div>
+      <!-- Karten werden aus dem Array MAPS (game.js) erzeugt -->
+      <div id="mapList" role="radiogroup" aria-label="Karte wählen"></div>
+    </section>
+  </div>
+</div>
+
+<!-- Pause -->
+<div id="pauseOverlay" class="menu hidden">
+  <div class="menu-inner">
+    <div class="overlay-title">⏸ Pause</div>
+    <div class="overlay-sub" id="pauseHint">Klick auf „Weiter“ oder Enter</div>
+    <div class="stat-row">
+      <div class="stat"><div class="stat-label">WELLE</div><div class="stat-value" id="pauseWave">1</div></div>
+      <div class="stat"><div class="stat-label">PUNKTE</div><div class="stat-value" id="pauseScore">0</div></div>
+      <div class="stat"><div class="stat-label">GEGNER BESIEGT</div><div class="stat-value" id="pauseKills">0</div></div>
+      <div class="stat"><div class="stat-label">🏆 REKORD</div><div class="stat-value" id="pauseBest">–</div></div>
+    </div>
+    <div class="btn-row">
+      <button id="resumeBtn" class="big" type="button">Weiter</button>
+      <button id="pauseSettingsBtn" class="secondary" type="button">Einstellungen</button>
+      <button id="pauseMenuBtn" class="secondary" type="button">Hauptmenü</button>
+    </div>
+  </div>
+</div>
+
+<!-- Game Over -->
+<div id="overOverlay" class="menu hidden">
+  <div class="menu-inner">
+    <div class="overlay-title over">GAME OVER</div>
+    <div class="overlay-sub" id="overHint"></div>
+    <div class="stat-row">
+      <div class="stat"><div class="stat-label">WELLE</div><div class="stat-value" id="overWave">1</div></div>
+      <div class="stat"><div class="stat-label">GEGNER BESIEGT</div><div class="stat-value" id="overKills">0</div></div>
+      <div class="stat"><div class="stat-label">PUNKTE</div><div class="stat-value" id="overScore">0</div></div>
+    </div>
+    <div class="final-badge" id="overBadge"></div>
+    <div class="btn-row">
+      <button id="againBtn" class="big" type="button">Nochmal</button>
+      <button id="overMenuBtn" class="secondary" type="button">Hauptmenü</button>
+    </div>
+  </div>
+</div>
+
+<!-- Einstellungen (über Hauptmenü und Pause) -->
+<div id="settingsOverlay" class="menu hidden" role="dialog" aria-modal="true" aria-labelledby="setTitle">
+  <div class="menu-inner set-inner">
+    <div class="set-head">
+      <div class="overlay-title" id="setTitle">⚙ Einstellungen</div>
+      <button id="setDoneBtn" class="set-close" type="button" aria-label="Schliessen">✕</button>
+    </div>
+    <section class="card set-card">
+      <div class="card-title">SCHWIERIGKEIT</div>
+      <div class="seg" id="diffSeg" role="radiogroup" aria-label="Schwierigkeit">
+        <button class="seg-btn" type="button" data-v="0">LEICHT</button><button class="seg-btn" type="button" data-v="1">NORMAL</button><button class="seg-btn" type="button" data-v="2">SCHWER</button>
+      </div>
+      <div class="set-info" id="diffInfo"></div>
+    </section>
+    <section class="card set-card">
+      <div class="card-title">ZIELEN</div>
+      <div class="vol-row"><span class="vol-lbl">Maus</span>
+        <input type="range" id="s_sens" min="0.3" max="2.5" step="0.05" aria-label="Mausempfindlichkeit"><span class="vol-val" id="o_sens"></span></div>
+      <div class="vol-row"><span class="vol-lbl">Sichtfeld</span>
+        <input type="range" id="s_fov" min="60" max="110" step="1" aria-label="Sichtfeld"><span class="vol-val" id="o_fov"></span></div>
+    </section>
+    <section class="card set-card">
+      <div class="card-title">TON</div>
+      <div class="vol-row"><span class="vol-ico" aria-hidden="true">🔈</span>
+        <input type="range" id="s_vol" min="0" max="1" step="0.05" aria-label="Lautstärke"><span class="vol-val" id="o_vol"></span></div>
+    </section>
+    <section class="card set-card">
+      <div class="card-title">GRAFIK</div>
+      <div class="seg" id="qualitySeg" role="radiogroup" aria-label="Grafikqualität">
+        <button class="seg-btn" type="button" data-v="0">NIEDRIG</button><button class="seg-btn" type="button" data-v="1">MITTEL</button><button class="seg-btn" type="button" data-v="2">HOCH</button>
+      </div>
+      <div class="set-info" id="qualityInfo"></div>
+    </section>
+    <div class="btn-row">
+      <button id="setResetBtn" class="secondary" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.6-5.9M4 4v4.5h4.5" /></svg><span>Einstellungen zurücksetzen</span></button>
+      <button id="setDoneBtn2" class="big" type="button">Fertig</button>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
