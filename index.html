@@ -11,7 +11,7 @@
 
 <div id="hud">
   <div id="scope"></div>
-  <div id="crosshair"><i class="t"></i><i class="b"></i><i class="l"></i><i class="r"></i></div>
+  <div id="crosshair" class="xh"><i class="t"></i><i class="b"></i><i class="l"></i><i class="r"></i></div>
   <div id="hitmarker"></div>
   <div id="damage"></div>
   <div id="topLeft"><div id="wave">WELLE 1</div><div id="enemies">GEGNER 0</div></div>
@@ -155,6 +155,35 @@
         <input type="range" id="s_sens" min="0.3" max="2.5" step="0.05" aria-label="Mausempfindlichkeit"><span class="vol-val" id="o_sens"></span></div>
       <div class="vol-row"><span class="vol-lbl">Sichtfeld</span>
         <input type="range" id="s_fov" min="60" max="110" step="1" aria-label="Sichtfeld"><span class="vol-val" id="o_fov"></span></div>
+    </section>
+    <section class="card set-card ch-card">
+      <div class="card-title">FADENKREUZ</div>
+      <div class="ch-body">
+        <div class="ch-prev" aria-hidden="true">
+          <div id="chPreview" class="xh" data-s="0"><i class="t"></i><i class="b"></i><i class="l"></i><i class="r"></i></div>
+          <div class="ch-name" id="chName"></div>
+        </div>
+        <div class="ch-opts">
+          <div class="ch-grid" id="chStyleSeg" role="radiogroup" aria-label="Form">
+            <button class="ch-btn" type="button" data-v="0" aria-label="Klassisch" title="Klassisch"><span class="xh chp" data-s="0"><i class="t"></i><i class="b"></i><i class="l"></i><i class="r"></i></span></button>
+            <button class="ch-btn" type="button" data-v="1" aria-label="Kreuz" title="Kreuz"><span class="xh chp" data-s="1"><i class="t"></i><i class="b"></i><i class="l"></i><i class="r"></i></span></button>
+            <button class="ch-btn" type="button" data-v="2" aria-label="T-Form" title="T-Form"><span class="xh chp" data-s="2"><i class="t"></i><i class="b"></i><i class="l"></i><i class="r"></i></span></button>
+            <button class="ch-btn" type="button" data-v="3" aria-label="Punkt" title="Punkt"><span class="xh chp" data-s="3"><i class="t"></i><i class="b"></i><i class="l"></i><i class="r"></i></span></button>
+            <button class="ch-btn" type="button" data-v="4" aria-label="Kreis" title="Kreis"><span class="xh chp" data-s="4"><i class="t"></i><i class="b"></i><i class="l"></i><i class="r"></i></span></button>
+            <button class="ch-btn" type="button" data-v="5" aria-label="Kreis + Punkt" title="Kreis + Punkt"><span class="xh chp" data-s="5"><i class="t"></i><i class="b"></i><i class="l"></i><i class="r"></i></span></button>
+          </div>
+          <div class="ch-colors" id="chColorSeg" role="radiogroup" aria-label="Farbe">
+            <button class="ch-sw" type="button" data-v="0" style="--sw:#ffffff" aria-label="Weiss" title="Weiss"></button>
+            <button class="ch-sw" type="button" data-v="1" style="--sw:#3dff6e" aria-label="Grün" title="Grün"></button>
+            <button class="ch-sw" type="button" data-v="2" style="--sw:#35e0ff" aria-label="Cyan" title="Cyan"></button>
+            <button class="ch-sw" type="button" data-v="3" style="--sw:#ffe640" aria-label="Gelb" title="Gelb"></button>
+            <button class="ch-sw" type="button" data-v="4" style="--sw:#ff8a2b" aria-label="Orange" title="Orange"></button>
+            <button class="ch-sw" type="button" data-v="5" style="--sw:#ff3b3b" aria-label="Rot" title="Rot"></button>
+          </div>
+          <div class="vol-row"><span class="vol-lbl">Grösse</span>
+            <input type="range" id="s_chsize" min="0.6" max="1.8" step="0.05" aria-label="Grösse des Fadenkreuzes"><span class="vol-val" id="o_chsize"></span></div>
+        </div>
+      </div>
     </section>
     <section class="card set-card">
       <div class="card-title">TON</div>
