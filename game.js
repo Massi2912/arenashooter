@@ -731,6 +731,8 @@ const mGlass = new THREE.MeshBasicMaterial({ color: 0x35e0ff, transparent: true,
 
 const models = {}; let curG = null;                                   // pro Waffe ein eigenes Modell
 function newModel(id) { const g = new THREE.Group(); g.userData.parts = []; g.visible = false; gun.add(g); models[id] = g; curG = g; return g; }
+function markStart() { curG.userData._s = curG.userData.parts.length; }
+function markEnd(key) { curG.userData[key] = curG.userData.parts.slice(curG.userData._s); }   // markierte Teile: für die Nachladeanimation
 function gunPart(geo, mat, x, y, z, rx = 0, ry = 0, rz = 0) {
   const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.rotation.set(rx, ry, rz); curG.add(m); curG.userData.parts.push(m); return m;
 }
@@ -792,24 +794,16 @@ gunPart(RB(.04, .016, .07, .004), mDm, 0, -.046, -.36);
 gunPart(RB(.046, .13, .056, .012), mGrip, 0, -.105, .115, .32);        // Pistolengriff
 gunPart(RB(.044, .04, .02, .006), mGrip, 0, -.08, .145, .32);
 trigger(-.07, .04);
-gunPart(RB(.046, .1, .076, .008), mMetal, 0, -.1, -.065, -.08);        // Magazin (gebogen)
+markStart(); gunPart(RB(.046, .1, .076, .008), mMetal, 0, -.1, -.065, -.08);        // Magazin (gebogen)
 gunPart(RB(.046, .09, .076, .008), mMetal, 0, -.19, -.085, -.22);
 gunPart(RB(.05, .012, .082, .004), mAccent, 0, -.243, -.097, -.22);
 for (let i = 0; i < 3; i++) gunPart(B(.048, .004, .005), mVoid, 0, -.075 - i * .03, -.1 - i * .006, -.08);
-[-1, 1].forEach(s => gunPart(B(.003, .03, .02), mGlowO, s * .0235, -.12, -.066, -.08));
+[-1, 1].forEach(s => gunPart(B(.003, .03, .02), mGlowO, s * .0235, -.12, -.066, -.08)); markEnd('mag');
 gunPart(CT(.018, .018, .16, 16), mDm, 0, 0, .26, PI2);                 // Pufferrohr
 gunPart(RB(.054, .1, .15, .012), mPoly, 0, -.012, .29);                // Schaft
 gunPart(RB(.044, .03, .12, .008), mGrip, 0, .04, .295, .08);           // Wangenauflage
 gunPart(RB(.06, .108, .026, .006), mGrip, 0, -.012, .372);             // Schulterpolster
 gunPart(RB(.02, .03, .03, .004), mLight, 0, -.07, .27);                // Schaftverriegelung
-gunPart(RB(.05, .024, .1, .006), mGrip, 0, .088, -.06);                // Rotpunktvisier
-gunPart(CT(.027, .027, .11, 20), mGrip, 0, .122, -.06, PI2);
-gunPart(CT(.031, .031, .012, 20), mMetal, 0, .122, -.118, PI2);
-gunPart(CT(.03, .03, .012, 20), mMetal, 0, .122, 0, PI2);
-gunPart(CT(.0285, .0285, .008, 20), mAccent, 0, .122, -.03, PI2);
-gunPart(CT(.024, .024, .004, 20), mGlass, 0, .122, -.123, PI2);        // Linse
-gunPart(C(.008, .012, 10), mMetal, 0, .152, -.06);
-gunPart(C(.008, .012, 10), mMetal, .03, .122, -.06, 0, 0, PI2);
 gunPart(RB(.016, .022, .014, .003), mDm, 0, .086, .13);                // Klappkimme
 
 // ---- Maschinenpistole ----
@@ -837,9 +831,9 @@ gunPart(RB(.036, .11, .04, .01), mGrip, 0, -.095, -.23, .14);          // Frontg
 gunPart(RB(.044, .02, .07, .004), mDm, 0, -.047, -.23);
 gunPart(RB(.046, .125, .052, .012), mGrip, 0, -.105, .1, .25);         // Pistolengriff
 trigger(-.07, .035);
-gunPart(RB(.042, .2, .064, .01), mDm, 0, -.165, -.05, -.08);           // langes Magazin
+markStart(); gunPart(RB(.042, .2, .064, .01), mDm, 0, -.165, -.05, -.08);           // langes Magazin
 gunPart(RB(.046, .012, .072, .004), mAccent, 0, -.268, -.073, -.08);
-[-1, 1].forEach(s => gunPart(B(.003, .1, .012), mGlowC, s * .0215, -.15, -.05, -.08));
+[-1, 1].forEach(s => gunPart(B(.003, .1, .012), mGlowC, s * .0215, -.15, -.05, -.08)); markEnd('mag');
 [-1, 1].forEach(s => gunPart(CT(.008, .008, .22, 8), mLight, s * .026, .012, .3, PI2));   // Schulterstütze
 gunPart(CT(.006, .006, .056, 8), mLight, 0, .012, .405, 0, 0, PI2);
 [-1, 1].forEach(s => gunPart(CT(.005, .005, .09, 8), mLight, s * .026, -.03, .37, .5));
@@ -864,9 +858,9 @@ gunPart(CT(.02, .02, .46, 16), mMetal, 0, -.027, -.3, PI2);            // Röhre
 gunPart(CT(.026, .026, .016, 16), mLight, 0, -.027, -.535, PI2);
 gunPart(CT(.029, .026, .05, 18), mDm, 0, .03, -.735, PI2);             // Mündungsbremse
 [-1, 1].forEach(s => { gunPart(B(.004, .014, .012), mVoid, s * .0292, .03, -.725); gunPart(B(.004, .014, .012), mVoid, s * .0292, .03, -.745); });
-gunPart(RB(.074, .07, .21, .014), mWood, 0, -.03, -.3);                // Pump-Vorderschaft
+markStart(); gunPart(RB(.074, .07, .21, .014), mWood, 0, -.03, -.3);                // Pump-Vorderschaft
 gunPart(RB(.078, .012, .2, .004), mGrip, 0, -.062, -.3);
-for (let i = 0; i < 6; i++) [-1, 1].forEach(s => gunPart(B(.003, .05, .006), mGrip, s * .0375, -.03, -.385 + i * .03));
+for (let i = 0; i < 6; i++) [-1, 1].forEach(s => gunPart(B(.003, .05, .006), mGrip, s * .0375, -.03, -.385 + i * .03)); markEnd('pump');
 gunPart(SPH(.007), mAccent, 0, .066, -.715);                           // Korn
 gunPart(SPH(.0055), mAccent, 0, .066, -.12);                           // Kimme
 gunPart(B(.007, .064, .15), mGrip, -.0445, -.005, .015);               // Patronenhalter
@@ -917,17 +911,84 @@ gunPart(C(.005, .05, 8), mLight, .06, .025, .1, 0, 0, PI2);            // Kammer
 gunPart(SPH(.015, 14), mAccent, .092, .025, .1);
 gunPart(RB(.05, .014, .04, .004), mMetal, 0, -.058, -.4);              // Zweibein (eingeklappt)
 [-1, 1].forEach(s => gunPart(CT(.005, .005, .24, 8), mLight, s * .028, -.068, -.28, PI2));
-gunPart(RB(.04, .075, .06, .008), mDm, 0, -.082, -.035);               // Magazin
-gunPart(RB(.044, .01, .064, .004), mAccent, 0, -.123, -.035);
+markStart(); gunPart(RB(.04, .075, .06, .008), mDm, 0, -.082, -.035);               // Magazin
+gunPart(RB(.044, .01, .064, .004), mAccent, 0, -.123, -.035); markEnd('mag');
 gunPart(RB(.052, .14, .064, .014), mGrip, 0, -.1, .09, .3);            // Pistolengriff
 gunPart(RB(.054, .03, .05, .008), mGrip, 0, -.045, .115, .3);
 trigger(-.07, .03);
-gunPart(RB(.046, .042, .26, .01), mOD, 0, .022, .33);                  // Skelettschaft: oberer Holm
+markStart(); gunPart(RB(.046, .042, .26, .01), mOD, 0, .022, .33);                  // Skelettschaft: oberer Holm
 gunPart(RB(.05, .034, .15, .008), mAccent, 0, .058, .34);              // Wangenauflage
 gunPart(RB(.04, .034, .24, .01), mPoly, 0, -.06, .33, .16);            // unterer Holm
 [.26, .42].forEach(z => gunPart(RB(.034, .09, .03, .006), mPoly, 0, -.01, z));
 gunPart(RB(.062, .14, .032, .006), mGrip, 0, -.02, .475);
-gunPart(C(.007, .08, 8), mLight, 0, -.12, .44);                        // Monopod
+gunPart(C(.007, .08, 8), mLight, 0, -.12, .44); markEnd('stock');                        // Monopod
+
+// Okular-Details: versenkter Metallring mit Skala + Gummi-Augenmuschel mit Rillen und Rippen
+const EZ = .1886, EY = .102;
+const dbl = m => { const c = m.clone(); c.side = THREE.DoubleSide; return c; };
+const dGrip = dbl(mGrip), dLight = dbl(mLight), dDm = dbl(mDm);
+const eWall = (r0, h0, r1, h1, mat) => gunPart(new THREE.CylinderGeometry(r1, r0, h1 - h0, 48, 1, true), mat, 0, EY, EZ + (h0 + h1) / 2, PI2);   // Kegelwand von (r0,h0) nach (r1,h1)
+const eRing = (rin, rout, h, mat) => gunPart(new THREE.RingGeometry(rin, rout, 48), mat, 0, EY, EZ + h);                                           // Ringfläche
+const eTick = (r, a, h, len, w, mat) => gunPart(B(w, len, .0005), mat, Math.cos(a) * r, EY + Math.sin(a) * r, EZ + h, 0, 0, a - PI2);              // radialer Strich
+// Metallring (leicht schräg angefast, deckt den Linsenrand ab)
+eWall(.034, .0008, .0327, .005, dLight); eRing(.0327, .0368, .005, dLight); eWall(.0378, 0, .0368, .005, dLight);
+eRing(.0364, .0368, .0053, mAccent);                                   // oranger Akzentring
+for (let i = 0; i < 48; i++) eTick(.0346, i / 48 * Math.PI * 2, .0055, i % 4 ? .0018 : .0028, .0005, dDm);   // Dioptrien-Skala
+// schmale Gummi-Augenmuschel
+eWall(.0381, 0, .0381, .0075, dGrip); eWall(.0381, .0075, .0391, .0086, dGrip);
+eRing(.0391, .0412, .0086, dGrip);
+eWall(.0412, .0086, .0425, .0062, dGrip); eWall(.0425, .0062, .0425, .0005, dGrip);
+for (let i = 0; i < 36; i++) eTick(.0402, (i + .5) / 36 * Math.PI * 2, .009, .0019, .0016, mPoly);              // Rippen
+
+// Zielfernrohr-Linse: zeigt die gezoomte Ansicht im Okular der Waffe (man schaut durch das echte Zielrohr), darüber das Fadenkreuz
+const SCOPE_LR = .034, SCOPE_EYE = .085;                              // Linsenradius, Abstand Auge–Linse beim Anlegen
+const scopeCam = new THREE.PerspectiveCamera(10, 1, .05, 200);
+let scopeRT = null, scopePx = 0;
+const scopeLens = new THREE.Mesh(new THREE.CircleGeometry(SCOPE_LR, 64), new THREE.MeshBasicMaterial({ fog: false }));
+scopeLens.position.set(0, .102, EZ);
+const scopeRet = new THREE.Mesh(new THREE.CircleGeometry(SCOPE_LR, 64), new THREE.MeshBasicMaterial({
+  fog: false, transparent: true, depthWrite: false,
+  map: (() => {
+    const S = 512, h = S / 2, c = document.createElement('canvas'); c.width = c.height = S; const g = c.getContext('2d');
+    const vg = g.createRadialGradient(h, h, h * .5, h, h, h);                                   // Randabdunklung
+    vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(.85, 'rgba(0,0,0,.3)'); vg.addColorStop(1, 'rgba(0,0,0,.85)');
+    g.fillStyle = vg; g.fillRect(0, 0, S, S);
+    const cg = g.createRadialGradient(h, h, h * .8, h, h, h);                                   // bläulich-violette Vergütung am Linsenrand
+    cg.addColorStop(0, 'rgba(110,80,255,0)'); cg.addColorStop(1, 'rgba(110,80,255,.16)'); g.fillStyle = cg; g.fillRect(0, 0, S, S);
+    g.save(); g.beginPath(); g.arc(h, h, h, 0, Math.PI * 2); g.clip();                          // Lichtreflex auf dem Glas
+    const gl = g.createLinearGradient(S * .12, S * .02, S * .6, S * .5);
+    gl.addColorStop(0, 'rgba(255,255,255,0)'); gl.addColorStop(.5, 'rgba(255,255,255,.08)'); gl.addColorStop(1, 'rgba(255,255,255,0)');
+    g.fillStyle = gl; g.fillRect(0, 0, S, S); g.restore();
+    g.strokeStyle = 'rgba(0,0,0,.92)'; g.lineCap = 'butt';
+    g.lineWidth = 2; g.beginPath(); g.moveTo(0, h); g.lineTo(S, h); g.moveTo(h, 0); g.lineTo(h, S); g.stroke();      // feine Linien
+    g.lineWidth = 9; g.beginPath(); g.moveTo(0, h); g.lineTo(h * .55, h); g.moveTo(S, h); g.lineTo(S - h * .55, h);
+    g.moveTo(h, S); g.lineTo(h, S - h * .55); g.moveTo(h, 0); g.lineTo(h, h * .55); g.stroke();                    // dicke Aussenbalken
+    g.fillStyle = 'rgba(255,50,50,.95)'; g.beginPath(); g.arc(h, h, 2.5, 0, Math.PI * 2); g.fill();               // roter Mittelpunkt
+    return new THREE.CanvasTexture(c);
+  })()
+}));
+scopeRet.position.set(0, .102, EZ + .0004); scopeRet.renderOrder = 2;
+scopeLens.visible = scopeRet.visible = false; models.sniper.add(scopeLens, scopeRet);
+function scopeFx(k) {                                                  // Linse nur beim Anlegen zeigen, Schaft stört dann nur
+  const on = WP.scope && k > .05;
+  scopeLens.visible = scopeRet.visible = on;
+  models.sniper.userData.stock.forEach(m => { m.visible = !(WP.scope && k > .5); });
+}
+function renderScope() {
+  const th = Math.atan(SCOPE_LR / SCOPE_EYE), tf = Math.tan(settings.fov * Math.PI / 360);
+  const px = clamp(Math.round(Math.tan(th) / tf * innerHeight * renderer.getPixelRatio()), 256, 1024);
+  if (!scopeRT || px !== scopePx) {
+    if (scopeRT) scopeRT.dispose();
+    scopeRT = new THREE.WebGLRenderTarget(px, px, { minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter }); scopePx = px;
+    scopeLens.material.map = scopeRT.texture; scopeLens.material.needsUpdate = true;
+  }
+  scopeCam.fov = 2 * Math.atan(Math.tan(th) * Math.tan(viewFov * Math.PI / 360) / tf) * 180 / Math.PI;   // gleicher Zoom wie eine gezoomte Vollbild-Ansicht
+  scopeCam.aspect = 1; scopeCam.updateProjectionMatrix();
+  scopeCam.position.copy(camera.position); scopeCam.quaternion.copy(camera.quaternion);
+  gun.visible = false;                                                 // Waffe nicht in ihre eigene Linse rendern
+  renderer.setRenderTarget(scopeRT); renderer.render(scene, scopeCam); renderer.setRenderTarget(null);
+  gun.visible = true; renderer.shadowMap.autoUpdate = false;           // Schatten gelten schon fürs Hauptbild
+}
 
 // Für das Startmenü: eigene Umgebung verwenden (ohne die In-Game-Reflexion)
 const _menuMats = new Map();
@@ -952,8 +1013,8 @@ const flashLight = new THREE.PointLight(0xffc27a, 0, 7); flashLight.position.set
 // dmg = Schaden pro Kugel, head = Kopfschuss-Multiplikator, spread = Streuung, hip = Zusatzstreuung ohne Zoom,
 // kick = Rückstoss (Kamera), vis = Rückstoss (Waffenmodell), fo = Schadensabfall [ab, bis] Meter, st = Balken [Schaden, Feuerrate, Präzision, Magazin]
 const WEAPONS = [
-  { id: 'rifle', name: 'Sturmgewehr', short: 'AR', desc: 'Ausgewogene Vollautomatik. Zuverlässig auf jede Distanz.',
-    mag: 30, reload: 1.6, delay: .11, dmg: 20, pellets: 1, spread: .006, hip: 0, auto: true, head: 2, kick: 1, vis: 1, move: 1, zoom: 1, scope: false,
+  { id: 'rifle', name: 'Sturmgewehr', short: 'AR', desc: 'Ausgewogene Vollautomatik. Rechtsklick: über Kimme und Korn zielen, treffsicherer.',
+    mag: 30, reload: 1.6, delay: .11, dmg: 20, pellets: 1, spread: .006, hip: .008, auto: true, head: 2, kick: 1, vis: 1, move: 1, zoom: 1.3, scope: false, ads: [0, -.1, -.42],
     muz: [0, .015, -.64], fl: 1, snd: [5000, 300, .14, .35, 180, 50], st: [50, 70, 70, 60] },
   { id: 'smg', name: 'Maschinenpistole', short: 'MP', desc: 'Extrem hohe Feuerrate, dafür ungenau. Macht dich etwas schneller.',
     mag: 40, reload: 1.5, delay: .065, dmg: 11, pellets: 1, spread: .016, hip: 0, auto: true, head: 1.8, kick: .6, vis: .7, move: 1.08, zoom: 1, scope: false,
@@ -962,7 +1023,7 @@ const WEAPONS = [
     mag: 8, reload: 2.4, delay: .8, dmg: 13, pellets: 9, spread: .04, hip: 0, auto: false, head: 1.5, kick: 3, vis: 2, move: 1, zoom: 1, scope: false, fo: [6, 28],
     muz: [0, .03, -.78], fl: 1.5, snd: [3500, 150, .3, .5, 120, 35], st: [85, 25, 25, 25] },
   { id: 'sniper', name: 'Scharfschützengewehr', short: 'SNIPER', desc: 'Ein Schuss, ein Treffer. Rechtsklick zum Zoomen.',
-    mag: 5, reload: 2.3, delay: 1, dmg: 90, pellets: 1, spread: .0004, hip: .035, auto: false, head: 2.5, kick: 4, vis: 2.2, move: .92, zoom: 4, scope: true,
+    mag: 5, reload: 2.3, delay: 1, dmg: 90, pellets: 1, spread: .0004, hip: .035, auto: false, head: 2.5, kick: 4, vis: 2.2, move: .92, zoom: 3, scope: true, ads: [0, -.102, -.2736],
     muz: [0, .01, -.95], fl: 1.3, snd: [4200, 100, .45, .55, 90, 30], st: [100, 15, 100, 15] },
 ];
 settings.weapon = clamp(settings.weapon | 0, 0, WEAPONS.length - 1);
@@ -1013,6 +1074,7 @@ function sfx(f0, f1, dur, type, vol, noise) {
 const player = {};
 const game = { state: 'menu', wave: 0, score: 0, kills: 0, sinceDrop: 0, toSpawn: 0, spawnT: 0, waitNext: true, nextT: 0 };
 const enemies = [], projectiles = [], packs = [];
+let viewFov = settings.fov;                                             // aktuelle (gezoomte) Blickweite; beim Sniper nur für den Zielrohr-Kreis
 const keys = {}; let firing = false, clicked = false, aimHeld = false, aiming = false, scoped = false, pendingStart = false, menuT = 0, flashT = 0, dmgFlash = 0;
 let bests = {};   // Rekord pro Karte
 try { bests = JSON.parse(localStorage.getItem('arena_bests') || '{}') || {}; const old = +localStorage.getItem('arena_best'); if (old && !bests.fabrik) bests.fabrik = old; } catch (e) {}
@@ -1450,12 +1512,55 @@ function hurt(dmg) {
 }
 function startReload() {
   if (player.reloading || player.ammo === WP.mag) return;
-  player.reloading = true; player.reloadT = WP.reload; sfx(3000, 1500, .06, '', .2, true);
+  player.reloading = true; player.reloadT = WP.reload; player.rlS = 0; player.rlMiss = WP.mag - player.ammo; sfx(3000, 1500, .06, '', .2, true);
+}
+/* ---- Nachladeanimation ---- */
+// Sturmgewehr / MP / Sniper: Waffe kippt zur Seite, Magazin fällt raus, neues Magazin wird eingeschoben, Verschluss wird durchgeladen.
+// Schrotflinte: Waffe kippt, Patronen werden einzeln eingelegt, am Ende wird der Pumpgriff durchgezogen.
+const RA = { dx: 0, dy: 0, dz: 0, rx: 0, ry: 0, rz: 0 };
+let adsK = 0;                                                          // 0 = Hüftanschlag, 1 = voll angelegt (Waffe mittig)
+const ss = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+function resetReloadAnim() {
+  adsK = 0;
+  for (const id in models) {
+    const u = models[id].userData;
+    ['mag', 'pump'].forEach(k => { if (u[k]) u[k].forEach(m => { if (m.userData.by !== undefined) { m.position.y = m.userData.by; m.position.z = m.userData.bz; } m.visible = true; }); });
+  }
+}
+function reloadAnim() {
+  const A = RA; A.dx = A.dy = A.dz = A.rx = A.ry = A.rz = 0;
+  const u = models[WP.id].userData; let magOff = 0, pumpOff = 0;
+  if (player.reloading) {
+    const p = clamp(1 - player.reloadT / WP.reload, 0, 1);
+    if (WP.id === 'shotgun') {
+      const tilt = ss(0, .14, p) - ss(.86, 1, p);
+      const n = Math.max(1, player.rlMiss), ins = clamp((p - .14) / .66, 0, 1) * n;
+      const pulse = p > .14 && p < .8 ? .5 - .5 * Math.cos(2 * Math.PI * ins) : 0;
+      const cnt = Math.floor(ins + .5);
+      if (p < .8 && cnt > player.rlS) { player.rlS = cnt; sfx(700, 300, .05, '', .16, true); sfx(180, 110, .05, 'square', .1); }
+      pumpOff = .11 * (ss(.8, .87, p) - ss(.9, .97, p));
+      if (p > .8 && player.rlS < 1000) { player.rlS = 1000; sfx(1200, 500, .07, '', .2, true); }
+      if (p > .9 && player.rlS < 1001) { player.rlS = 1001; sfx(500, 200, .08, 'square', .2); sfx(1500, 600, .05, '', .15, true); }
+      A.rz = tilt * .65; A.rx = tilt * .3 + pulse * .045; A.dy = -tilt * .07 - pulse * .015; A.dx = -tilt * .1;
+    } else {
+      const tilt = ss(0, .16, p) - ss(.84, 1, p);
+      magOff = .36 * (ss(.16, .38, p) - ss(.52, .74, p));
+      const seat = Math.sin(Math.PI * ss(.72, .82, p)), charge = Math.sin(Math.PI * ss(.84, .96, p));
+      if (p > .2 && player.rlS < 1) { player.rlS = 1; sfx(900, 350, .07, '', .18, true); sfx(220, 120, .08, 'square', .1); }
+      if (p > .62 && player.rlS < 2) { player.rlS = 2; sfx(260, 90, .1, 'square', .22); sfx(1500, 600, .05, '', .18, true); }
+      if (p > .86 && player.rlS < 3) { player.rlS = 3; sfx(1900, 600, .06, '', .22, true); sfx(300, 200, .06, 'square', .12); }
+      A.rz = tilt * .6; A.rx = tilt * .28 + seat * .07 - charge * .05; A.ry = charge * .05;
+      A.dy = -tilt * .06 + seat * .01; A.dx = -tilt * .09; A.dz = charge * .035;
+    }
+  }
+  if (u.mag) u.mag.forEach(m => { const q = m.userData; if (q.by === undefined) { q.by = m.position.y; q.bz = m.position.z; } m.position.y = q.by - magOff; m.visible = magOff < .33; });
+  if (u.pump) u.pump.forEach(m => { const q = m.userData; if (q.by === undefined) { q.by = m.position.y; q.bz = m.position.z; } m.position.z = q.bz + pumpOff; });
+  return A;
 }
 function switchWeapon(i) {
   if (i === settings.weapon) return;
   player.ammoBy[settings.weapon] = player.ammo;
-  player.reloading = false; clicked = false;
+  player.reloading = false; clicked = false; resetReloadAnim(); viewFov = settings.fov;
   setWeapon(i); player.ammo = player.ammoBy[i]; player.swap = .3; player.cd = .2; saveSettings();
   sfx(1200, 600, .08, '', .15, true);
 }
@@ -1480,7 +1585,7 @@ function shoot() {
   if (player.ammo === 0) startReload();
 }
 function updatePlayer(dt) {
-  aiming = aimHeld && WP.zoom > 1 && !player.reloading; scoped = aiming && WP.scope;
+  aiming = (aimHeld || !!keys.KeyF) && WP.zoom > 1 && !player.reloading; scoped = aiming && WP.scope;   // Rechtsklick ODER Taste F (halten)
   const f = (keys.KeyW ? 1 : 0) - (keys.KeyS ? 1 : 0), s = (keys.KeyD ? 1 : 0) - (keys.KeyA ? 1 : 0);
   let wx = -Math.sin(player.yaw) * f + Math.cos(player.yaw) * s, wz = -Math.cos(player.yaw) * f - Math.sin(player.yaw) * s;
   const len = Math.hypot(wx, wz); if (len > 0) { wx /= len; wz /= len; }
@@ -1506,7 +1611,7 @@ function updatePlayer(dt) {
   player.cd -= dt; player.swap -= dt;
   if (player.reloading) {
     clicked = false; player.reloadT -= dt;
-    if (player.reloadT <= 0) { player.reloading = false; player.ammo = WP.mag; sfx(2000, 800, .06, '', .2, true); }
+    if (player.reloadT <= 0) { player.reloading = false; player.ammo = WP.mag; }
   } else if (player.swap <= 0 && player.cd <= 0 && (WP.auto ? firing : clicked)) {
     clicked = false;
     if (player.ammo > 0) shoot(); else startReload();
@@ -1514,15 +1619,20 @@ function updatePlayer(dt) {
 
   player.recoil = Math.max(0, player.recoil - dt * 10);
   const sw = Math.max(0, player.swap) / .3;                              // Waffe wird beim Wechsel hochgezogen
-  const rl = player.reloading ? Math.sin(Math.PI * (1 - player.reloadT / WP.reload)) : 0;
-  gun.position.set(GUN_BASE.x + Math.cos(player.bob) * .006 * bobK, GUN_BASE.y + Math.abs(Math.sin(player.bob)) * .008 * bobK - rl * .14 - sw * sw * .25,
-    GUN_BASE.z + player.recoil * .06);
-  gun.rotation.set(player.recoil * .12 - rl * .6 + sw * .5, 0, rl * .5);
-  gun.visible = !scoped;
+  adsK += ((aiming && WP.ads ? 1 : 0) - adsK) * (1 - Math.exp(-16 * dt)); if (adsK < .002) adsK = 0;
+  scopeFx(adsK);
+  const A = reloadAnim(), ak = adsK, bk = 1 - ak * .85, rd = 1 - ak * (WP.scope ? .9 : .5), ap = WP.ads || [GUN_BASE.x, GUN_BASE.y, GUN_BASE.z];
+  gun.position.set(GUN_BASE.x + (ap[0] - GUN_BASE.x) * ak + Math.cos(player.bob) * .006 * bobK * bk + A.dx,
+    GUN_BASE.y + (ap[1] - GUN_BASE.y) * ak + Math.abs(Math.sin(player.bob)) * .008 * bobK * bk + A.dy - sw * sw * .25,
+    GUN_BASE.z + (ap[2] - GUN_BASE.z) * ak + player.recoil * .06 * rd + A.dz);
+  gun.rotation.set(player.recoil * .12 * rd + A.rx + sw * .5, A.ry, A.rz);
+  gun.visible = true;
   flashT -= dt; flash.visible = flashT > 0; flash.rotation.z = Math.random() * 6; flashLight.intensity = flashT > 0 ? 2.5 : 0;
 
   const tf = settings.fov / (aiming ? WP.zoom : 1);                      // Zoom (Scharfschütze)
-  if (Math.abs(camera.fov - tf) > .02) { camera.fov += (tf - camera.fov) * (1 - Math.exp(-18 * dt)); camera.updateProjectionMatrix(); }
+  if (Math.abs(viewFov - tf) > .02) viewFov += (tf - viewFov) * (1 - Math.exp(-18 * dt));
+  const cf = WP.scope ? settings.fov : viewFov;                           // Sniper: Hauptansicht bleibt ungezoomt, gezoomt wird nur im Kreis
+  if (Math.abs(camera.fov - cf) > .02) { camera.fov = cf; camera.updateProjectionMatrix(); }
 }
 
 /* ================= Wellen ================= */
@@ -1554,6 +1664,10 @@ function updateHUD() {
   el.hFill.style.width = h + '%'; el.hFill.style.background = h > 50 ? '#3ddc6b' : h > 25 ? '#ffb02e' : '#ff4444';
   el.hNum.textContent = h; el.ammo.textContent = player.ammo; el.wname.textContent = WP.name.toUpperCase();
   el.reload.classList.toggle('show', player.reloading); el.hud.classList.toggle('scoped', scoped);
+  if (player.reloading) {
+    const k = clamp(Math.floor((1 - player.reloadT / WP.reload) * 10), 0, 10), t = 'NACHLADEN ' + '▰'.repeat(k) + '▱'.repeat(10 - k);
+    if (el.reload.textContent !== t) el.reload.textContent = t;
+  }
   el.wave.textContent = 'WELLE ' + Math.max(1, game.wave); el.en.textContent = 'GEGNER ' + (enemies.length + game.toSpawn);
   el.score.textContent = game.score;
   el.dmg.style.opacity = dmgFlash = Math.max(0, dmgFlash - .02) + (player.health < 30 ? .0 : 0);
@@ -1922,7 +2036,7 @@ function closeSettings() {
   if (settingsOpener && settingsOpener.focus) settingsOpener.focus();
   settingsOpener = null;
 }
-function applyFov() { camera.fov = settings.fov; camera.updateProjectionMatrix(); }
+function applyFov() { camera.fov = viewFov = settings.fov; camera.updateProjectionMatrix(); }
 function bindRange(id, key, fmt, after) {
   const r = $(id), o = $(id.replace('s_', 'o_'));
   const sync = () => { r.value = settings[key]; o.textContent = fmt(settings[key]); };
@@ -2044,7 +2158,7 @@ function clearActors() {
   parts.forEach(p => { p.life = 0; p.m.visible = false; });
 }
 function resetGame() {
-  clearActors();
+  clearActors(); resetReloadAnim();
   Object.assign(player, { x: curMap.spawn[0], y: 0, z: curMap.spawn[1], vx: 0, vz: 0, vy: 0, yaw: 0, pitch: 0, onGround: true, health: CFG.maxHealth,
     ammoBy: WEAPONS.map(w => w.mag), ammo: WP.mag, reloading: false, reloadT: 0, cd: 0, recoil: 0, bob: 0, swap: 0 });
   Object.assign(game, { wave: 0, score: 0, kills: 0, sinceDrop: 0, toSpawn: 0, waitNext: true, nextT: 1.5 });
@@ -2081,7 +2195,7 @@ document.addEventListener('pointerlockerror', () => {
 document.addEventListener('mousemove', e => {
   if (game.state !== 'playing' || document.pointerLockElement !== canvas) return;
   if (Math.abs(e.movementX) > 250 || Math.abs(e.movementY) > 250) return;
-  const sens = CFG.sens * settings.sens * (camera.fov / settings.fov);   // beim Zoomen langsamer
+  const sens = CFG.sens * settings.sens * (viewFov / settings.fov);   // beim Zoomen langsamer
   player.yaw -= e.movementX * sens; player.pitch -= e.movementY * sens;
 });
 addEventListener('mousedown', e => {
@@ -2090,6 +2204,15 @@ addEventListener('mousedown', e => {
 });
 addEventListener('mouseup', e => { if (e.button === 0) firing = clicked = false; else if (e.button === 2) aimHeld = false; });
 addEventListener('contextmenu', e => e.preventDefault());
+// Mausrad: Waffe wechseln (runter = nächste, hoch = vorherige); gedrosselt, damit Touchpads nicht durchrauschen
+let wheelT = 0;
+addEventListener('wheel', e => {
+  if (game.state !== 'playing' || settingsOpen) return;
+  e.preventDefault();
+  const now = performance.now(); if (now - wheelT < 130 || !e.deltaY) return;
+  wheelT = now;
+  const n = WEAPONS.length; switchWeapon((settings.weapon + (e.deltaY > 0 ? 1 : -1) + n) % n);
+}, { passive: false });
 // Tasten im Hauptmenü: ← → Waffe, ↑ ↓ Karte, 1–4 Waffe direkt, Enter startet
 function menuKey(e) {
   if (e.repeat) return;
@@ -2139,7 +2262,8 @@ function loop() {
     if (q.y < .03) { q.y = .03; p.vx = p.vz = p.vy = 0; }
     p.m.scale.setScalar(clamp(p.life * 3, 0, 1)); if (p.life <= 0) p.m.visible = false;
   }
-  renderer.render(scene, camera);
+  if (game.state === 'playing' && WP.scope && adsK > .05) renderScope();   // Linse im Zielfernrohr zuerst, dann das Hauptbild
+  renderer.render(scene, camera); renderer.shadowMap.autoUpdate = true;
 }
 buildMap(settings.map); setWeapon(settings.weapon); buildMapCards(); buildWeaponUI(); bindSettings(); bindMenu(); resetGame();
 uiScale(); showStart();
